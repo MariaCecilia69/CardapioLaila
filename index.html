@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Food Lab - Cardápio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Patrick Hand', cursive;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .notebook {
+            background: #fdfbf7;
+            width: 100%;
+            max-width: 900px;
+            min-height: 600px;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+            padding: 3rem 2rem 2rem 4rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Espiral do caderno */
+        .spiral {
+            position: absolute;
+            left: 2rem;
+            top: 0;
+            bottom: 0;
+            width: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            padding: 1rem 0;
+        }
+
+        .spiral-ring {
+            width: 20px;
+            height: 25px;
+            border: 3px solid #7d8a7f;
+            border-radius: 50%;
+            background: linear-gradient(to right, transparent 50%, #fdfbf7 50%);
+        }
+
+        /* Decoração de folhas */
+        .leaf-border {
+            position: absolute;
+            left: 4rem;
+            right: 2rem;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .leaf-border-top {
+            top: 1.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .leaf-border-bottom {
+            bottom: 1.5rem;
+            animation: float 3s ease-in-out infinite 1.5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .leaf {
+            width: 12px;
+            height: 18px;
+            background: #8b9d83;
+            border-radius: 50% 0;
+            transform: rotate(45deg);
+            opacity: 0.6;
+        }
+
+        .vine {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(to right, #8b9d83 50%, transparent 50%);
+            background-size: 10px 2px;
+        }
+
+        /* Título */
+        .title {
+            font-family: 'Indie Flower', cursive;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #c9b44a;
+            text-align: center;
+            margin: 2rem 0 0.5rem;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: #8b9d83;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .location {
+            font-size: 1.2rem;
+            color: #7d8a7f;
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 0.5rem;
+            border: 2px solid #c9b44a;
+            border-radius: 20px;
+            display: inline-block;
+            margin-left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Layout do cardápio */
+        .menu-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+            position: relative;
+        }
+
+        .menu-divider {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, transparent 0%, #8b9d83 5%, #8b9d83 95%, transparent 100%);
+            transform: translateX(-50%);
+        }
+
+        .menu-column {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .menu-column:first-child {
+            animation-name: slideInLeft;
+        }
+
+        .menu-column:last-child {
+            animation-name: slideInRight;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .menu-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #5d6d5f;
+            margin-bottom: 1rem;
+            text-decoration: underline;
+            text-decoration-color: #8b9d83;
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0.3rem;
+            border-radius: 4px;
+        }
+
+        .menu-item:hover {
+            background: rgba(201, 180, 74, 0.1);
+            transform: translateX(5px);
+        }
+
+        .item-name {
+            font-size: 1.1rem;
+            color: #4a5a4c;
+            flex: 1;
+        }
+
+        .item-dots {
+            flex: 1;
+            border-bottom: 2px dotted #c9b44a;
+            margin: 0 0.5rem;
+            opacity: 0.5;
+        }
+
+        .item-price {
+            font-size: 1.1rem;
+            color: #5d6d5f;
+            font-weight: bold;
+        }
+
+        /* Ilustrações */
+        .illustration {
+            margin: 1.5rem auto;
+            text-align: center;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .heart {
+            width: 20px;
+            height: 20px;
+            color: #c9b44a;
+            opacity: 0.3;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.6;
+            }
+        }
+
+        .food-icon {
+            font-size: 3rem;
+            transition: transform 0.3s ease;
+        }
+
+        .food-icon:hover {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .eggs {
+            animation: wiggle 2s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        .fries:hover {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .burger:hover {
+            animation: bounce 0.6s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .icecream:hover {
+            animation: spin 1s ease-in-out;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        footer {
+            background: #8b9d83;
+            color: #fdfbf7;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        footer a {
+            color: #c9b44a;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Pontos de fundo */
+        .notebook::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(circle, #d4c9b0 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .menu-container {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-divider {
+                display: none;
+            }
+
+            .title {
+                font-size: 2rem;
+            }
+
+            .notebook {
+                padding: 2rem 1rem 1rem 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notebook">
+        <!-- Espiral -->
+        <div class="spiral">
+            <div class="spiral-ring"></div>
+            <div class="spiral-ring"></div>
+            <div class="spiral-ring"></div>
+            <div class="spiral-ring"></div>
+            <div class="spiral-ring"></div>
+            <div class="spiral-ring"></div>
+            <div class="spiral-ring"></div>
+            <div class="spiral-ring"></div>
+        </div>
+
+        <!-- Bordas de folhas -->
+        <div class="leaf-border leaf-border-top">
+            <div class="leaf"></div>
+            <div class="leaf"></div>
+            <div class="vine"></div>
+            <div class="leaf"></div>
+            <div class="leaf"></div>
+            <div class="vine"></div>
+            <div class="leaf"></div>
+            <div class="leaf"></div>
+        </div>
+
+        <!-- Título -->
+        <h1 class="title">THE FOOD LAB</h1>
+        <p class="subtitle">THE FOOD LAB</p>
+        <p class="location">Cardap/Cardápio</p>
+
+        <!-- Menu em duas colunas -->
+        <div class="menu-container">
+            <div class="menu-divider"></div>
+
+            <!-- Coluna 1 -->
+            <div class="menu-column">
+                <!-- Breakfast -->
+                <div class="menu-section">
+                    <h2 class="section-title">Breakfast</h2>
+                    <div class="menu-item">
+                        <span class="item-name">Waffle</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$1,00</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Eggs</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$3,00</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Pancake</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$3,00</span>
+                    </div>
+                </div>
+
+                <!-- Ilustração de ovos -->
+                <div class="illustration">
+                    <span class="heart">♥</span>
+                    <span class="food-icon eggs">🍳</span>
+                    <span class="heart">♥</span>
+                </div>
+
+                <!-- Dinner -->
+                <div class="menu-section">
+                    <h2 class="section-title">Dinner</h2>
+                    <div class="menu-item">
+                        <span class="item-name">Spaghetti</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$8,00</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Hamburguer</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$8,00</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Hot Dog</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$7,00</span>
+                    </div>
+                </div>
+
+                <!-- Ilustração de hambúrguer -->
+                <div class="illustration">
+                    <span class="heart">♥</span>
+                    <span class="food-icon burger">🍔</span>
+                    <span class="heart">♥</span>
+                </div>
+            </div>
+
+            <!-- Coluna 2 -->
+            <div class="menu-column">
+                <!-- Lunch -->
+                <div class="menu-section">
+                    <h2 class="section-title">Lunch</h2>
+                    <div class="menu-item">
+                        <span class="item-name">Salad</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$3,00</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Rice</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$4,00</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Beans</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$5,00</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Fish</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$7,00</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">French fries</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$7,00</span>
+                    </div>
+                </div>
+
+                <!-- Ilustração de batata frita -->
+                <div class="illustration">
+                    <span class="heart">♥</span>
+                    <span class="food-icon fries">🍟</span>
+                    <span class="heart">♥</span>
+                </div>
+
+                <!-- Beverages -->
+                <div class="menu-section">
+                    <h2 class="section-title">Beverages</h2>
+                    <div class="menu-item">
+                        <span class="item-name">Soda</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$3,00</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Water</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$1,00</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Juice</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$2,00</span>
+                    </div>
+                </div>
+
+                <!-- Desserts -->
+                <div class="menu-section">
+                    <h2 class="section-title">Desserts</h2>
+                    <div class="menu-item">
+                        <span class="item-name">Fruit Salad</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$3</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Cake</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$4</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Jam</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$3</span>
+                    </div>
+                    <div class="menu-item">
+                        <span class="item-name">Ice Cream</span>
+                        <span class="item-dots"></span>
+                        <span class="item-price">U$3</span>
+                    </div>
+                </div>
+
+                <!-- Ilustração de sorvete -->
+                <div class="illustration">
+                    <span class="heart">♥</span>
+                    <span class="food-icon icecream">🍦</span>
+                    <span class="heart">♥</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bordas de folhas inferior -->
+        <div class="leaf-border leaf-border-bottom">
+            <div class="leaf"></div>
+            <div class="leaf"></div>
+            <div class="vine"></div>
+            <div class="leaf"></div>
+            <div class="leaf"></div>
+            <div class="vine"></div>
+            <div class="leaf"></div>
+            <div class="leaf"></div>
+        </div>
+    </div>
+
+    <footer>
+        Desenvolvido por <a href="#">Maria Cecília</a> para Laila ♥
+    </footer>
+
+    <script>
+        // Adiciona sons de clique nos itens do menu (opcional)
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                this.style.transform = 'translateX(10px) scale(1.05)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 300);
+            });
+        });
+
+        // Animação adicional nos corações
+        document.querySelectorAll('.heart').forEach((heart, index) => {
+            heart.style.animationDelay = `${index * 0.3}s`;
+        });
+    </script>
+</body>
+</html>
